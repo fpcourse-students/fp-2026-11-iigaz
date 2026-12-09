@@ -73,7 +73,7 @@ freeVarsReader lam = runReader (go lam) Set.empty
       Var v -> do
         vars <- ask
         return
-          if (Set.member v vars) then Set.empty
+          if Set.member v vars then Set.empty
           else Set.singleton v
       App l r -> (<>) <$> go l <*> go r
       Lam a b -> local (Set.insert a) (go b)
@@ -89,10 +89,10 @@ freeVarsReader lam = runReader (go lam) Set.empty
 freeVarsWriter :: Ord a => Lam a -> Set a
 freeVarsWriter lam = execWriter (go Set.empty lam)
   where
-    go :: Ord b => (Set b) -> Lam b -> Writer (Set b) ()
+    go :: Ord b => Set b -> Lam b -> Writer (Set b) ()
     go bound = \case
       Var v ->
-        if (Set.member v bound) then pure ()
+        if Set.member v bound then pure ()
         else tell (Set.singleton v)
       App l r -> go bound l *> go bound r
       Lam a b -> censor (Set.delete a) (go bound b)
